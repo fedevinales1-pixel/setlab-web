@@ -19,5 +19,5 @@
 
 [[redirects]]
   from = "/descargas/Setlab-Setup.exe"
-  to = "https://github.com/fedevinales1-pixel/setlab-web/releases/latest/download/Setlab-Setup.exe"
+  to = "https://6b246f3880903985fbffb2eb--setlab-fv.netlify.app/descargas/Setlab-Setup.exe"
   status = 302

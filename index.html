@@ -318,6 +318,17 @@ footer{padding-bottom:110px!important}
 @media(max-width:600px){.mp{left:auto;right:12px;bottom:12px;width:auto;padding:6px;gap:8px}.mp .inf,.mp .ctl .pv,.mp .ctl .nx{display:none}.cv{width:44px;height:44px}
  .ml{left:12px;right:12px;width:auto;bottom:74px}.now{display:block}}
 </style>
+<style>
+.zoom{position:fixed;inset:0;z-index:40;background:#000e;display:none;flex-direction:column}
+.zoom.on{display:flex}
+.zoom .sc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:flex;align-items:center}
+.zoom img{display:block;flex:none;height:min(88vh,1000px);width:auto;max-width:none;margin:auto;border-radius:10px}
+@media(min-width:900px){.zoom img{height:auto;width:min(94vw,1600px)}}
+.zoom button{position:absolute;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:1px solid #ffffff33;background:#16171Bcc;color:#ECEDF0;font-size:26px;cursor:pointer}
+.zoom p{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:13px;color:#8E9099;margin:0}
+img.shot{cursor:zoom-in}
+</style>
+<div class="zoom" id="zoom" role="dialog" aria-label="Captura ampliada"><div class="sc"><img id="zimg" alt=""></div><button type="button" id="zx" aria-label="Cerrar">×</button><p>Deslizá para recorrer la captura</p></div>
 <div class="ml" id="ml" role="dialog" aria-label="Temas de Fede Viñales">
   <div class="now"><div class="t" data-r="t"></div><div class="a" data-r="a"></div><div class="sk"><span data-r="cur">0:00</span><input type="range" data-r="seek" min="0" max="1000" value="0" aria-label="Posición del tema"><span data-r="dur">0:00</span></div><div class="ctl"><button type="button" class="gh pv" data-r="prev" aria-label="Tema anterior"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M19 5v14L9 12zM5 5h3v14H5z" fill="currentColor"/></svg></button><button type="button" class="pl" data-r="play" aria-label="Reproducir"><svg width="18" height="18" viewBox="0 0 24 24"><path data-r="pic" d="M7 4v16l13-8z" fill="currentColor"/></svg></button><button type="button" class="gh nx" data-r="next" aria-label="Tema siguiente"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 5v14l10-7zM16 5h3v14h-3z" fill="currentColor"/></svg></button></div><div class="vol"><button type="button" class="gh" data-r="mute" aria-label="Silenciar"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path data-r="vw" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button><input type="range" data-r="vol" min="0" max="100" value="80" aria-label="Volumen"></div></div>
   <div id="mlist"></div>
@@ -441,6 +452,13 @@ au.addEventListener('loadedmetadata',()=>each('dur',e=>e.textContent=fmt(au.dura
 au.addEventListener('timeupdate',()=>{if(!au.duration||dragging)return;const p=au.currentTime/au.duration*1000;each('seek',e=>{e.value=p;paint(e,p/10)});each('cur',e=>e.textContent=fmt(au.currentTime))});
 if('mediaSession' in navigator){const m=navigator.mediaSession;try{m.setActionHandler('play',play);m.setActionHandler('pause',()=>au.pause());m.setActionHandler('previoustrack',()=>go(-1));m.setActionHandler('nexttrack',()=>go(1));m.setActionHandler('seekto',d=>{au.currentTime=d.seekTime})}catch(_){}}
 
+
+const zoom=$('zoom'),zimg=$('zimg');
+document.querySelectorAll('img.shot').forEach(im=>{im.tabIndex=0;im.setAttribute('role','button');im.setAttribute('aria-label','Ampliar: '+im.alt);
+ const open=()=>{zimg.src=im.currentSrc||im.src;zimg.alt=im.alt;zoom.classList.add('on');$('zx').focus();const sc=zoom.querySelector('.sc');sc.scrollLeft=0};
+ im.addEventListener('click',open);im.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});
+const zclose=()=>zoom.classList.remove('on');$('zx').addEventListener('click',zclose);zoom.addEventListener('click',e=>{if(e.target===zoom||e.target.classList.contains('sc'))zclose()});
+addEventListener('keydown',e=>{if(e.key==='Escape')zclose()});
 const quedan=50;
 $('left').textContent=`Quedan ${quedan} de 50 lugares`;
 $('fill').style.width=((50-quedan)/50*100)+'%';
